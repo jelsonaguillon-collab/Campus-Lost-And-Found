@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F4A32">
+<title>Lost And Found Inside The Campus</title>
+<script>
+/* Shows problems on screen instead of failing silently */
+window.addEventListener('error', function (e) {
+  document.documentElement.classList.remove('js'); /* keep sections visible if JS breaks */
+  var msg = 'Script error: ' + e.message + ' (line ' + e.lineno + ')';
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;background:#B3261E;color:#fff;padding:.7rem 1rem;font:14px monospace';
+  d.textContent = msg;
+  (document.body || document.documentElement).appendChild(d);
+});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* CSU Lost and Found: green + gold. Mobile-first, then tablet, laptop, large screens */
+:root{
+  --green:#0F4A32; --green2:#1F7A53; --gold:#E3A72F; --ink:#14201A; --mute:#5B6B63;
+  --bg:#F4F7F3; --alt:#E8F0E9; --card:#fff; --line:#D3DFD5;
+  --fs:clamp(.95rem,.9rem + .25vw,1.05rem); --sp:clamp(1rem,.5rem + 2vw,1.75rem);
+  --padL:max(var(--sp),env(safe-area-inset-left)); --padR:max(var(--sp),env(safe-area-inset-right));
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:4.5rem;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font:var(--fs)/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+img{max-width:100%}
+h1,h2,.brand{font-family:'Bricolage Grotesque',Figtree,sans-serif;line-height:1.1}
+h2{font-size:clamp(1.6rem,1.2rem + 2vw,2.4rem);margin-bottom:var(--sp)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem;z-index:99}
+.wrap{width:min(100% - var(--padL) - var(--padR),72rem);margin-inline:auto}
+.narrow{width:min(100% - var(--padL) - var(--padR),46rem)}
+.muted{color:var(--mute);font-size:.9em}
+
+/* Navbar */
+.nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;justify-content:space-between;align-items:center;
+  padding:.8rem var(--padR) .8rem var(--padL);padding-top:max(.8rem,env(safe-area-inset-top));color:#fff;transition:background .3s,box-shadow .3s,padding .3s}
+.nav.solid{background:var(--green);box-shadow:0 4px 18px #0004;padding-block:.5rem}
+.brand{font-weight:800;font-size:1.2rem;text-decoration:none}
+#menu{position:absolute;top:100%;left:0;right:0;background:var(--green);display:grid;max-height:0;overflow:hidden;transition:max-height .35s}
+#menu.open{max-height:calc(100dvh - 3.5rem);overflow-y:auto}
+#menu a{padding:.95rem var(--padL);text-decoration:none;border-top:1px solid #fff2}
+#menu a:active{background:#fff1;color:var(--gold)}
+#menu .btn{margin:.8rem var(--padL) 1rem;text-align:center}
+.burger{background:none;border:0;width:2.75rem;height:2.75rem;display:grid;gap:5px;align-content:center;justify-items:center;cursor:pointer}
+.burger span{display:block;width:1.6rem;height:3px;background:#fff;border-radius:2px;transition:transform .3s,opacity .3s}
+.burger[aria-expanded=true] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.burger[aria-expanded=true] span:nth-child(2){opacity:0}
+.burger[aria-expanded=true] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;color:#fff;padding:clamp(6.5rem,14vw,9rem) 0 clamp(3rem,8vw,5rem);
+  background:linear-gradient(120deg,#0F4A32,#1F7A53,#0B3B28,#2A8A5E);background-size:300% 300%;animation:shift 14s ease infinite}
+@keyframes shift{50%{background-position:100% 50%}}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(2rem,1.2rem + 4.5vw,4.2rem);font-weight:800;max-width:16ch;min-height:2.3em}
+.caret{display:inline-block;width:.08em;height:.9em;background:var(--gold);margin-left:.1em;vertical-align:-.1em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lead{max-width:40ch;margin:1rem 0 1.5rem;opacity:.92}
+.cta{display:flex;flex-wrap:wrap;gap:.75rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:clamp(2rem,6vw,3.5rem);max-width:34rem}
+.stats dt{font-size:.8rem;opacity:.85}.stats dd{font:800 clamp(1.6rem,1rem + 3vw,2.6rem) 'Bricolage Grotesque',sans-serif;color:var(--gold)}
+.tag{position:absolute;padding:.45rem .9rem .45rem 1.4rem;background:#fff;color:var(--green);font-weight:600;font-size:.85rem;border-radius:.3rem .8rem .8rem .3rem;box-shadow:0 8px 20px #0004;animation:float 7s ease-in-out infinite;opacity:.25;pointer-events:none}
+.tag::before{content:"";position:absolute;left:.5rem;top:50%;width:.45rem;height:.45rem;margin-top:-.22rem;border-radius:50%;background:var(--gold)}
+.t1{top:22%;right:6%}.t2{top:48%;right:22%;animation-delay:-2s}.t3{top:68%;right:5%;animation-delay:-4s}.t4{top:14%;right:34%;animation-delay:-1s}.t5{top:82%;right:30%;animation-delay:-3s}
+.t4,.t5{display:none}
+@keyframes float{50%{transform:translateY(-1.1rem) rotate(-4deg)}}
+
+/* Buttons (44px+ touch targets) */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.7rem 1.4rem;border-radius:.6rem;font:600 1rem Figtree,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.sm{min-height:2.5rem;padding:.4rem .9rem;font-size:.88rem;border-radius:.5rem}
+.gold{background:var(--gold);color:#201500}.ghost{border-color:#fff;color:#fff}.green{background:var(--green);color:#fff}.line{background:none;border-color:var(--green);color:var(--green)}
+.ripple{position:absolute;border-radius:50%;background:#fff6;transform:scale(0);animation:rip .6s linear;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+
+/* Sections */
+.sec{padding:clamp(2.5rem,7vw,5rem) 0}.alt{background:var(--alt)}
+.js .rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.js .rv.in{opacity:1;transform:none}
+
+/* Filters */
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem}
+label{display:grid;gap:.25rem;font-weight:600;font-size:.9rem;min-width:0}
+.grow{grid-column:1/-1}
+input,select,textarea{font:inherit;font-size:1rem;font-weight:400;padding:.7rem .75rem;min-height:2.75rem;border:1.5px solid var(--line);border-radius:.5rem;background:#fff;color:var(--ink);width:100%;min-width:0}
+input[type=date]{min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--green2)}
+
+/* Cards */
+.grid{display:grid;grid-template-columns:1fr;gap:var(--sp);transition:opacity .15s}
+.grid.swap{opacity:0}
+.card{background:var(--card);border-radius:.9rem;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;animation:pop .45s both;transition:transform .25s,box-shadow .25s}
+@keyframes pop{from{opacity:0;transform:scale(.95) translateY(10px)}}
+.ph{aspect-ratio:4/3;overflow:hidden;background:linear-gradient(135deg,var(--alt),#cfe3d4);display:grid;place-items:center;font-size:3.5rem}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.cb{padding:1rem;display:grid;gap:.4rem;flex:1;align-content:start}
+.cb h3{font-size:1.1rem}.cb p{font-size:.88rem;color:var(--mute)}
+.badge{justify-self:start;padding:.15rem .65rem;border-radius:2rem;font-size:.78rem;font-weight:700}
+.b-Lost{background:#FDE4DF;color:#9A2A14}.b-Found{background:#DDF1E3;color:#0F4A32}.b-Claimed{background:#E5E7EB;color:#4B5563}
+.card .btn{margin:0 1rem 1rem}
+.empty{grid-column:1/-1;padding:2rem;text-align:center;border:2px dashed var(--line);border-radius:.9rem}
+
+/* Form */
+form .row{display:grid;gap:1rem}form>*+*,fieldset+*{margin-top:1rem}
+.seg{border:0;display:flex;gap:.5rem;min-width:0}.seg legend{font-weight:600;font-size:.9rem;margin-bottom:.4rem}
+.seg label{flex:1;position:relative}.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:2.75rem;text-align:center;padding:.5rem;border:2px solid var(--line);border-radius:.6rem;background:#fff;cursor:pointer;transition:.2s}
+.seg input:checked+span{background:var(--green);color:#fff;border-color:var(--green)}
+.seg input:focus-visible+span{outline:3px solid var(--gold)}
+#preview{max-width:12rem;border-radius:.6rem;animation:pop .4s}
+.err{color:#B3261E;min-height:1em}.ok{padding:.8rem 1rem;background:#DDF1E3;border-radius:.6rem;animation:pop .4s}
+input.bad,textarea.bad{border-color:#B3261E}
+
+/* Steps, info, FAQ */
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:1fr;gap:var(--sp);counter-reset:s}
+.steps li{counter-increment:s;background:#fff;border:1px solid var(--line);border-radius:.9rem;padding:1.2rem 1.2rem 1.2rem 4rem;position:relative;display:grid}
+.steps li::before{content:counter(s);position:absolute;left:1rem;top:1rem;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-weight:800}
+.info{list-style:none;padding:0;display:grid;gap:.9rem}.info li{background:#fff;padding:1rem;border-radius:.7rem;border-left:5px solid var(--gold)}.info b{display:block}
+details{background:#fff;border:1px solid var(--line);border-radius:.7rem;margin-bottom:.6rem;overflow:hidden}
+summary{padding:1rem;min-height:2.75rem;font-weight:600;cursor:pointer}details p{padding:0 1rem 1rem;animation:pop .35s}
+
+/* Footer, dialogs, toast */
+.foot{background:var(--green);color:#fff;padding:2.5rem 0;padding-bottom:max(2.5rem,env(safe-area-inset-bottom));display:block;overflow-wrap:anywhere}
+.foot .wrap{display:grid;gap:1rem}
+dialog{border:0;border-radius:1rem;padding:1.5rem;width:min(94vw,32rem);max-height:90dvh;overflow:auto;box-shadow:0 20px 60px #0007;color:var(--ink)}
+dialog[open]{animation:pop .3s}dialog::backdrop{background:#0008;backdrop-filter:blur(3px)}
+#mBody{display:grid;gap:.7rem}#mBody img{width:100%;border-radius:.6rem}.mrow{display:flex;gap:.6rem;flex-wrap:wrap}
+#toast{position:fixed;bottom:max(1rem,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,250%);max-width:90vw;text-align:center;background:var(--ink);color:#fff;padding:.7rem 1.2rem;border-radius:2rem;transition:transform .35s;z-index:99}#toast.on{transform:translate(-50%,0)}
+
+/* Auth + Admin panel */
+.tabs{display:flex;gap:.4rem;margin-bottom:1rem;border-bottom:2px solid var(--line)}
+.tabs button{flex:1;min-height:2.75rem;padding:.7rem;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;font:600 1rem Figtree,sans-serif;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--green);border-color:var(--gold)}
+#adminPanel h3{margin:1.2rem 0 .6rem;font-family:'Bricolage Grotesque',sans-serif}
+.acards{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}
+.acard{background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:.7rem;padding:.9rem 1rem;display:grid}
+.acard b{font:800 1.8rem 'Bricolage Grotesque',sans-serif;color:var(--green)}
+.acard span{color:var(--mute);font-size:.85rem}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--line);border-radius:.7rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:38rem}
+th,td{padding:.65rem .8rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--green);color:#fff;font-weight:600;white-space:nowrap}
+.acts{display:flex;gap:.4rem;flex-wrap:wrap}
+
+/* Hover effects only on devices that really hover (not touch screens) */
+@media(hover:hover){
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 16px #0003}
+  .card:hover{transform:translateY(-6px);box-shadow:0 14px 28px #0f4a3224}
+  .card:hover .ph img{transform:scale(1.08)}
+  #menu a:hover{background:#fff1;color:var(--gold)}
+}
+
+/* ---------- Phones in landscape ---------- */
+@media(max-height:500px) and (orientation:landscape){
+  .hero{padding-top:5rem;padding-bottom:2rem}.hero h1{min-height:0}
+}
+
+/* ---------- Large phones / small tablets (600px+) ---------- */
+@media(min-width:600px){
+  .filters{grid-template-columns:repeat(3,1fr)}.grow{grid-column:1/-1}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  form .row{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .acards{grid-template-columns:repeat(3,1fr)}
+  .tag{opacity:.45}.t4{display:block}
+}
+
+/* ---------- Tablets and small laptops (900px+): full navbar ---------- */
+@media(min-width:900px){
+  .burger{display:none}
+  #menu{position:static;display:flex;align-items:center;gap:1.4rem;max-height:none;background:none;overflow:visible}
+  #menu.open{max-height:none;overflow:visible}
+  #menu a{padding:.3rem 0;border:0;position:relative}
+  #menu .btn{margin:0}
+  #menu a::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--gold);transition:width .3s}#menu a:hover::after{width:100%}
+  .filters{grid-template-columns:2fr repeat(4,1fr)}.grow{grid-column:auto}
+  .acards{grid-template-columns:repeat(5,1fr)}
+  .tag{opacity:.9}.t5{display:block}
+}
+
+/* ---------- Laptops (1024px+) ---------- */
+@media(min-width:1024px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:repeat(4,1fr)}
+  .foot .wrap{grid-template-columns:2fr 1fr 1fr}
+}
+
+/* ---------- Large monitors (1440px+) ---------- */
+@media(min-width:1440px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+  .wrap{width:min(100% - var(--padL) - var(--padR),80rem)}
+}
+@media(min-width:1800px){html{font-size:115%}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#browse">Skip to items</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top">Campus Lost &amp; Found</a>
+  <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  <nav id="menu" aria-label="Main">
+    <a href="#browse">Browse</a><a href="#report">Report</a><a href="#how">How it works</a><a href="#claim">Claim</a><a href="#faq">FAQ</a>
+    <a href="#adminPanel" id="navAdmin" hidden>Admin</a>
+    <button class="btn gold sm" id="authBtn" type="button">Sign in</button>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="shapes" aria-hidden="true">
+      <i class="tag t1">ID card</i><i class="tag t2">Keys</i><i class="tag t3">Umbrella</i><i class="tag t4">Phone</i><i class="tag t5">Notebook</i>
+    </div>
+    <div class="wrap">
+      <h1 aria-label="Lost something on campus? Let's get it back to you."><span id="typed"></span><span class="caret" aria-hidden="true"></span></h1>
+      <p class="lead">One shared board for every college and office. Report what you lost or found, and we help the owner and the item meet.</p>
+      <div class="cta">
+        <a class="btn gold" href="#report" data-type="Lost">Report lost item</a>
+        <a class="btn ghost" href="#report" data-type="Found">Report found item</a>
+      </div>
+      <dl class="stats">
+        <div><dt>Items reported</dt><dd data-count="total">0</dd></div>
+        <div><dt>Returned to owners</dt><dd data-count="claimed">0</dd></div>
+        <div><dt>Still waiting</dt><dd data-count="open">0</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="adminPanel" class="sec alt" hidden>
+    <div class="wrap">
+      <h2>Admin panel</h2>
+      <div class="acards" id="aCards"></div>
+      <h3>All posts</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Item</th><th>Status</th><th>Location</th><th>Date</th><th>Posted by</th><th>Actions</th></tr></thead>
+        <tbody id="aRows"></tbody>
+      </table></div>
+      <h3>Accounts</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Name</th><th>Gmail</th><th>Role</th><th></th></tr></thead>
+        <tbody id="uRows"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="browse" class="sec rv">
+    <div class="wrap">
+      <h2>Browse reported items</h2>
+      <form class="filters" id="filters" role="search" onsubmit="return false">
+        <label class="grow">Search<input type="search" id="q" placeholder="Black wallet, blue ID lace..."></label>
+        <label>Category<select id="fCat"><option value="">All</option></select></label>
+        <label>Status<select id="fStatus"><option value="">All</option><option>Lost</option><option>Found</option><option>Claimed</option></select></label>
+        <label>Location<select id="fLoc"><option value="">Anywhere</option></select></label>
+        <label>Since<input type="date" id="fDate"></label>
+      </form>
+      <p id="count" class="muted" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="report" class="sec alt rv">
+    <div class="wrap narrow">
+      <h2>Report an item</h2>
+      <form id="form" novalidate>
+        <fieldset class="seg"><legend>What happened?</legend>
+          <label><input type="radio" name="type" value="Lost" checked><span>I lost it</span></label>
+          <label><input type="radio" name="type" value="Found"><span>I found it</span></label>
+        </fieldset>
+        <div class="row">
+          <label>Item name<input name="name" required maxlength="60"><small class="err"></small></label>
+          <label>Category<select name="cat" id="catSel" required></select></label>
+        </div>
+        <label>Description<textarea name="desc" rows="3" required maxlength="300" placeholder="Color, brand, marks, what is inside"></textarea><small class="err"></small></label>
+        <div class="row">
+          <label>Where on campus<select name="loc" id="locSel" required></select></label>
+          <label>Date<input type="date" name="date" id="dateIn" required><small class="err"></small></label>
+        </div>
+        <label>Photo (optional)<input type="file" name="photo" id="photo" accept="image/*"></label>
+        <img id="preview" alt="Preview of uploaded photo" hidden>
+        <div class="row">
+          <label>Your name<input name="who" required><small class="err"></small></label>
+          <label>Email or phone<input name="contact" required placeholder="name@email.com or 09xx xxx xxxx"><small class="err"></small></label>
+        </div>
+        <button class="btn green" type="submit">Post report</button>
+        <p id="ok" class="ok" role="status" hidden>Report posted. It now appears in the list above.</p>
+      </form>
+    </div>
+  </section>
+
+  <section id="how" class="sec rv">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><b>Report</b><span>Post the item with a clear description and where it happened.</span></li>
+        <li><b>Match</b><span>Search the board. Lost and found posts are listed together.</span></li>
+        <li><b>Verify</b><span>Describe something only the owner would know.</span></li>
+        <li><b>Claim</b><span>Meet at the claim office and mark the item as claimed.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="claim" class="sec alt rv">
+    <div class="wrap narrow">
+      <h2>Claim and pickup</h2>
+      <ul class="info">
+        <li><b>Where</b> Security Office, Main Campus (edit to the real office)</li>
+        <li><b>Hours</b> Monday to Friday, 8:00 AM to 5:00 PM</li>
+        <li><b>Bring</b> A valid school ID or government ID, plus proof the item is yours.</li>
+        <li><b>Unclaimed items</b> Handed to the Student Affairs office after 30 days.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="faq" class="sec rv">
+    <div class="wrap narrow">
+      <h2>Questions</h2>
+      <details><summary>Who can post here?</summary><p>Any CSU student, staff, or faculty member from any college or office.</p></details>
+      <details><summary>What if I found an ID or wallet?</summary><p>Post it as found and hand it to the Security Office so the owner can collect it safely.</p></details>
+      <details><summary>How do I know an item is mine?</summary><p>The finder or office will ask for details that are not in the photo, such as contents or marks.</p></details>
+      <details><summary>Can I remove my post?</summary><p>Open the item and choose "Mark as claimed". Admins can delete posts.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>University Campus</b><br>Ampayon, Butuan City, Philippines<br>universitycampus.lostandfound@example.edu.ph</p>
+    <p><a href="#">Facebook</a> &nbsp; <a href="#">Email</a> &nbsp; <a href="#top">Back to top</a></p>
+    <input type="checkbox" id="admin" hidden>
+    <p id="sessionInfo"></p>
+    <p class="muted">&copy;Campus University Lost and Found</p>
+  </div>
+</footer>
+
+<dialog id="modal" aria-labelledby="mTitle"><div id="mBody"></div></dialog>
+
+<dialog id="authModal" aria-label="Account">
+  <div class="tabs">
+    <button type="button" data-tab="in" aria-selected="true">Sign in</button>
+    <button type="button" data-tab="up" aria-selected="false">Sign up</button>
+  </div>
+  <form id="authForm" novalidate>
+    <fieldset class="seg"><legend>I am a</legend>
+      <label><input type="radio" name="role" value="student" checked><span>Student</span></label>
+      <label><input type="radio" name="role" value="admin"><span>Admin</span></label>
+    </fieldset>
+    <label class="up-only" hidden>Full name<input name="name" autocomplete="name"><small class="err"></small></label>
+    <label>Gmail<input name="email" type="email" autocomplete="email" placeholder="yourname@gmail.com"><small class="err"></small></label>
+    <label>Password<input name="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"><small class="err"></small></label>
+    <label id="codeRow" hidden>Admin code<input name="code" type="password"><small class="err"></small></label>
+    <button class="btn green" id="authSubmit" type="submit">Sign in</button>
+    <button class="btn line" type="button" data-close>Cancel</button>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  document.documentElement.classList.add('js');
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Config ---------- */
+  var CATEGORIES = [
+    { name: 'IDs & Cards', icon: '🪪' },
+    { name: 'Keys', icon: '🔑' },
+    { name: 'Phones & Gadgets', icon: '📱' },
+    { name: 'Wallets & Bags', icon: '👜' },
+    { name: 'Books & Notebooks', icon: '📓' },
+    { name: 'Clothing', icon: '🧥' },
+    { name: 'Umbrellas & Bottles', icon: '☂️' },
+    { name: 'Other', icon: '📦' }
+  ];
+  var LOCATIONS = [
+    'Main Gate', 'Library', 'Canteen', 'Gymnasium', 'Admin Building',
+    'College of Computing and Information Sciences',
+    'College of Engineering and Geosciences',
+    'College of Education', 'Other'
+  ];
+  var KEY = 'csu-lf-items-v1';
+  var HEADLINE = "Lost something on campus? Let's get it back to you.";
+  var ADMIN_CODE = 'CSU-ADMIN-2026';   // CHANGE THIS. Needed to sign up as Admin.
+  var USERS_KEY = 'csu-lf-users-v1', SESSION_KEY = 'csu-lf-session-v1';
+  var GMAIL = /^[^\s@]+@gmail\.com$/i;
+
+  /* ---------- Helpers ---------- */
+  var ENT = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ENT[c]; }); }
+  function iconOf(cat) {
+    for (var k = 0; k < CATEGORIES.length; k++) if (CATEGORIES[k].name === cat) return CATEGORIES[k].icon;
+    return '📦';
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function today() { return ymd(new Date()); }
+  function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return ymd(d); }
+  function fmtDate(s) { return new Date(s + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function readJSON(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast('Could not save.'); } }
+
+  /* ---------- Data ---------- */
+  function seed() {
+    return [
+      { id: uid(), type: 'Lost', status: 'Lost', name: 'Black wallet', cat: 'Wallets & Bags', desc: 'Black leather wallet with a blue ID lace attached. Has a school ID inside.', loc: 'Canteen', date: daysAgo(1), who: 'Maria S.', contact: 'maria@example.com', photo: '' },
+      { id: uid(), type: 'Found', status: 'Found', name: 'Set of keys', cat: 'Keys', desc: 'Three keys on a red ring with a small turtle keychain.', loc: 'Library', date: daysAgo(2), who: 'Security Office', contact: '09123 456 789', photo: '' },
+      { id: uid(), type: 'Found', status: 'Found', name: 'Blue umbrella', cat: 'Umbrellas & Bottles', desc: 'Large blue folding umbrella, wooden handle.', loc: 'Main Gate', date: daysAgo(4), who: 'Jun R.', contact: 'jun@example.com', photo: '' },
+      { id: uid(), type: 'Lost', status: 'Claimed', name: 'Scientific calculator', cat: 'Phones & Gadgets', desc: 'Casio fx-991, name sticker on the back.', loc: 'College of Engineering and Geosciences', date: daysAgo(9), who: 'Ana P.', contact: 'ana@example.com', photo: '' }
+    ];
+  }
+  var items = readJSON(KEY, null);
+  if (!Array.isArray(items)) items = seed();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) { toast('Could not save. The photo may be too large.'); } }
+
+  var users = readJSON(USERS_KEY, []);
+  var session = readJSON(SESSION_KEY, null);
+  if (session && !users.some(function (u) { return u.email === session.email; })) session = null;
+
+  /* ---------- Toast ---------- */
+  var toastTimer;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2800);
+  }
+
+  /* ---------- Navbar ---------- */
+  var nav = $('#nav'), burger = $('#burger'), menu = $('#menu');
+  function onScroll() { nav.classList.toggle('solid', window.scrollY > 30); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  function setMenu(open) { menu.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); }
+  burger.addEventListener('click', function () { setMenu(!menu.classList.contains('open')); });
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+  /* close the mobile menu when the screen is rotated or resized to desktop width */
+  var wide = window.matchMedia('(min-width:900px)');
+  (wide.addEventListener ? wide.addEventListener.bind(wide, 'change') : wide.addListener.bind(wide))(function () { setMenu(false); });
+
+  /* ---------- Typed headline ---------- */
+  var typed = $('#typed');
+  if (reduceMotion) typed.textContent = HEADLINE;
+  else {
+    var ti = 0;
+    (function type() {
+      typed.textContent = HEADLINE.slice(0, ++ti);
+      if (ti < HEADLINE.length) setTimeout(type, 45);
+    })();
+  }
+
+  /* ---------- Stats ---------- */
+  function statValues() {
+    return {
+      total: items.length,
+      claimed: items.filter(function (i) { return i.status === 'Claimed'; }).length,
+      open: items.filter(function (i) { return i.status !== 'Claimed'; }).length
+    };
+  }
+  function updateStats(animate) {
+    var v = statValues();
+    $$('[data-count]').forEach(function (el) {
+      var to = v[el.dataset.count] || 0;
+      var from = parseInt(el.textContent, 10) || 0;
+      if (!animate || reduceMotion || from === to) { el.textContent = to; return; }
+      var start = performance.now(), dur = 900;
+      function step(now) {
+        var p = Math.min((now - start) / dur, 1);
+        el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ---------- Fill selects ---------- */
+  function opts(list) { return list.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join(''); }
+  var catNames = CATEGORIES.map(function (c) { return c.name; });
+  $('#fCat').insertAdjacentHTML('beforeend', opts(catNames));
+  $('#fLoc').insertAdjacentHTML('beforeend', opts(LOCATIONS));
+  $('#catSel').innerHTML = opts(catNames);
+  $('#locSel').innerHTML = opts(LOCATIONS);
+  $('#dateIn').value = today();
+  $('#dateIn').max = today();
+  $('#fDate').max = today();
+
+  /* ---------- Gallery ---------- */
+  var grid = $('#grid'), countEl = $('#count'), admin = $('#admin');
+
+  function filtered() {
+    var q = $('#q').value.trim().toLowerCase();
+    var cat = $('#fCat').value, st = $('#fStatus').value;
+    var loc = $('#fLoc').value, since = $('#fDate').value;
+    return items.filter(function (i) {
+      return (!q || [i.name, i.desc, i.cat, i.loc].join(' ').toLowerCase().indexOf(q) > -1) &&
+        (!cat || i.cat === cat) && (!st || i.status === st) &&
+        (!loc || i.loc === loc) && (!since || i.date >= since);
+    }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+  }
+
+  function cardHTML(i, idx) {
+    var media = i.photo
+      ? '<img src="' + esc(i.photo) + '" alt="' + esc(i.name) + '" loading="lazy">'
+      : '<span aria-hidden="true">' + iconOf(i.cat) + '</span>';
+    var d = i.desc.length > 90 ? i.desc.slice(0, 90) + '…' : i.desc;
+    return '<article class="card" style="animation-delay:' + (Math.min(idx, 8) * 50) + 'ms">' +
+      '<div class="ph">' + media + '</div>' +
+      '<div class="cb"><span class="badge b-' + i.status + '">' + i.status + '</span>' +
+      '<h3>' + esc(i.name) + '</h3><p>' + esc(d) + '</p>' +
+      '<p>' + esc(i.loc) + ' · ' + fmtDate(i.date) + '</p></div>' +
+      '<button class="btn line" type="button" data-id="' + i.id + '">View details</button></article>';
+  }
+
+  function draw() {
+    var list = filtered();
+    grid.innerHTML = list.length
+      ? list.map(cardHTML).join('')
+      : '<div class="empty"><p><b>No items match your search.</b></p><p class="muted">Try clearing a filter, or report the item yourself.</p></div>';
+    countEl.textContent = list.length + ' of ' + items.length + ' item' + (items.length === 1 ? '' : 's') + ' shown';
+    if (admin.checked) drawAdmin();
+  }
+  function render(fade) {
+    if (fade && !reduceMotion) {
+      grid.classList.add('swap');
+      setTimeout(function () { draw(); grid.classList.remove('swap'); }, 150);
+    } else draw();
+  }
+
+  var ft;
+  $('#filters').addEventListener('input', function () { clearTimeout(ft); ft = setTimeout(function () { render(true); }, 120); });
+  $('#filters').addEventListener('change', function () { render(true); });
+
+  /* ---------- Item modal ---------- */
+  var modal = $('#modal'), mBody = $('#mBody');
+  function openItem(id) {
+    var i = items.filter(function (x) { return x.id === id; })[0];
+    if (!i) return;
+    var media = i.photo
+      ? '<img src="' + esc(i.photo) + '" alt="' + esc(i.name) + '">'
+      : '<div class="ph" aria-hidden="true">' + iconOf(i.cat) + '</div>';
+    mBody.innerHTML = media +
+      '<span class="badge b-' + i.status + '">' + i.status + '</span>' +
+      '<h3 id="mTitle">' + esc(i.name) + '</h3><p>' + esc(i.desc) + '</p>' +
+      '<p class="muted"><b>Category:</b> ' + esc(i.cat) + '<br>' +
+      '<b>' + (i.type === 'Found' ? 'Found' : 'Lost') + ' at:</b> ' + esc(i.loc) + '<br>' +
+      '<b>Date:</b> ' + fmtDate(i.date) + '<br><b>Posted by:</b> ' + esc(i.who) + '<br>' +
+      '<b>Contact:</b> ' + esc(i.contact) + '</p>' +
+      '<div class="mrow">' +
+      (i.status !== 'Claimed' ? '<button class="btn green" type="button" data-act="claim" data-id="' + i.id + '">Mark as claimed</button>' : '') +
+      (admin.checked ? '<button class="btn line" type="button" data-act="del" data-id="' + i.id + '">Delete post</button>' : '') +
+      '<button class="btn line" type="button" data-act="close">Close</button></div>';
+    modal.showModal();
+  }
+  grid.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-id]');
+    if (b) openItem(b.dataset.id);
+  });
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) return modal.close();
+    var b = e.target.closest('button[data-act]');
+    if (!b) return;
+    var act = b.dataset.act, id = b.dataset.id;
+    if (act === 'close') return modal.close();
+    var i = items.filter(function (x) { return x.id === id; })[0];
+    if (!i) return;
+    if (act === 'claim' && !session) {
+      toast('Please sign in first.');
+      modal.close();
+      return openAuth('in');
+    }
+    if (act === 'claim') { i.status = 'Claimed'; toast('Marked as claimed. Thank you!'); }
+    if (act === 'del') {
+      if (!admin.checked) return;
+      items = items.filter(function (x) { return x.id !== id; });
+      toast('Post deleted.');
+    }
+    save(); modal.close(); render(); updateStats(true);
+  });
+
+  /* ---------- Report form ---------- */
+  var form = $('#form'), preview = $('#preview'), photoIn = $('#photo');
+  var photoData = '';
+
+  $$('.cta [data-type]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var r = $('input[name="type"][value="' + a.dataset.type + '"]');
+      if (r) r.checked = true;
+    });
+  });
+
+  photoIn.addEventListener('change', function () {
+    var f = photoIn.files[0];
+    photoData = ''; preview.hidden = true;
+    if (!f) return;
+    if (f.type.indexOf('image/') !== 0) { toast('Please choose an image file.'); photoIn.value = ''; return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 640, s = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        photoData = c.toDataURL('image/jpeg', 0.72);
+        preview.src = photoData; preview.hidden = false;
+      };
+      img.onerror = function () { toast('That image could not be read.'); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+  });
+
+  function validContact(v) {
+    v = v.trim();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || v.replace(/\D/g, '').length >= 10;
+  }
+  function setErr(field, msg) {
+    var small = field.parentElement.querySelector('.err');
+    if (small) small.textContent = msg;
+    field.classList.toggle('bad', !!msg);
+    field.setAttribute('aria-invalid', !!msg);
+  }
+  function validate() {
+    var f = form.elements, ok = true;
+    function need(el, msg) {
+      var good = !!el.value.trim();
+      setErr(el, good ? '' : msg);
+      if (!good) ok = false;
+      return good;
+    }
+    need(f.name, 'Enter the item name.');
+    need(f.desc, 'Add a short description.');
+    need(f.who, 'Enter your name.');
+    if (need(f.date, 'Pick a date.') && f.date.value > today()) { setErr(f.date, 'Date cannot be in the future.'); ok = false; }
+    if (need(f.contact, 'Enter an email or phone number.') && !validContact(f.contact.value)) {
+      setErr(f.contact, 'Use a valid email or phone number.'); ok = false;
+    }
+    return ok;
+  }
+  form.addEventListener('input', function (e) { if (e.target.classList.contains('bad')) setErr(e.target, ''); });
+
+  var okTimer;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!session) { toast('Please sign in to post a report.'); return openAuth('in'); }
+    if (!validate()) { var first = $('.bad', form); if (first) first.focus(); return; }
+    var f = form.elements, type = f.type.value;
+    items.unshift({
+      id: uid(), type: type, status: type,
+      name: f.name.value.trim(), cat: f.cat.value, desc: f.desc.value.trim(),
+      loc: f.loc.value, date: f.date.value,
+      who: f.who.value.trim(), contact: f.contact.value.trim(), photo: photoData
+    });
+    save();
+    form.reset();
+    photoData = ''; preview.hidden = true;
+    $('#dateIn').value = today();
+    $$('.err', form).forEach(function (s) { s.textContent = ''; });
+    $('#filters').reset();
+    render(); updateStats(true);
+    applySession();
+    var ok = $('#ok'); ok.hidden = false;
+    clearTimeout(okTimer); okTimer = setTimeout(function () { ok.hidden = true; }, 6000);
+    toast(type + ' report posted.');
+  });
+
+  /* ---------- Button ripple ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.btn');
+    if (!b || reduceMotion) return;
+    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height);
+    var s = document.createElement('span');
+    s.className = 'ripple';
+    s.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+    b.appendChild(s);
+    s.addEventListener('animationend', function () { s.remove(); });
+  });
+
+  /* ---------- Scroll reveal ---------- */
+  var rv = $$('.rv');
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12 });
+    rv.forEach(function (el) { io.observe(el); });
+  } else rv.forEach(function (el) { el.classList.add('in'); });
+
+  /* ---------- Accounts ---------- */
+  function sha(s) {
+    if (!(window.crypto && crypto.subtle)) return Promise.resolve(btoa(unescape(encodeURIComponent(s))));
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+    });
+  }
+
+  function applySession() {
+    var isAdmin = !!session && session.role === 'admin';
+    admin.checked = isAdmin;
+    $('#authBtn').textContent = session ? 'Sign out' : 'Sign in';
+    $('#navAdmin').hidden = !isAdmin;
+    $('#adminPanel').hidden = !isAdmin;
+    $('#sessionInfo').textContent = session ? 'Signed in as ' + session.name + ' (' + session.role + ')' : '';
+    if (session) {
+      var f = form.elements;
+      if (!f.who.value) f.who.value = session.name;
+      if (!f.contact.value) f.contact.value = session.email;
+    }
+    if (isAdmin) drawAdmin();
+  }
+
+  /* ---------- Sign in / Sign up dialog ---------- */
+  var authM = $('#authModal'), authF = $('#authForm'), mode = 'in';
+  function syncCode() { $('#codeRow').hidden = !(mode === 'up' && authF.elements.role.value === 'admin'); }
+  function setMode(m) {
+    mode = m;
+    $$('[data-tab]', authM).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === m); });
+    $$('.up-only', authM).forEach(function (el) { el.hidden = m !== 'up'; });
+    $('#authSubmit').textContent = m === 'up' ? 'Create account' : 'Sign in';
+    authF.elements.pw.autocomplete = m === 'up' ? 'new-password' : 'current-password';
+    syncCode();
+  }
+  function openAuth(m) {
+    authF.reset();
+    $$('.err', authF).forEach(function (s) { s.textContent = ''; });
+    setMode(m);
+    authM.showModal();
+  }
+  authF.addEventListener('change', syncCode);
+  authM.addEventListener('click', function (e) {
+    if (e.target === authM || e.target.closest('[data-close]')) return authM.close();
+    var t = e.target.closest('[data-tab]');
+    if (t) setMode(t.dataset.tab);
+  });
+
+  $('#authBtn').addEventListener('click', function () {
+    setMenu(false);
+    if (!session) return openAuth('in');
+    session = null;
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    applySession(); render();
+    toast('Signed out.');
+  });
+
+  authF.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = authF.elements;
+    var email = f.email.value.trim().toLowerCase(), pw = f.pw.value, role = f.role.value;
+    function err(el, m) { el.parentElement.querySelector('.err').textContent = m; return !m; }
+    var ok = true;
+    ok = err(f.email, GMAIL.test(email) ? '' : 'Use a Gmail address (name@gmail.com).') && ok;
+    ok = err(f.pw, pw.length >= 6 ? '' : 'Password must be at least 6 characters.') && ok;
+    if (mode === 'up') {
+      ok = err(f.name, f.name.value.trim() ? '' : 'Enter your name.') && ok;
+      ok = err(f.code, role === 'admin' && f.code.value !== ADMIN_CODE ? 'Wrong admin code.' : '') && ok;
+    }
+    if (!ok) return;
+
+    sha('csu-lf:' + email + ':' + pw).then(function (hash) {
+      if (mode === 'up') {
+        if (users.some(function (u) { return u.email === email; })) return err(f.email, 'This Gmail already has an account. Sign in instead.');
+        users.push({ email: email, name: f.name.value.trim(), role: role, hash: hash });
+        writeJSON(USERS_KEY, users);
+      }
+      var u = users.filter(function (x) { return x.email === email && x.hash === hash; })[0];
+      if (!u) return err(f.pw, 'Wrong Gmail or password.');
+      if (u.role !== role) return err(f.pw, 'This is a ' + u.role + ' account. Pick "' + u.role + '" above.');
+      session = { email: u.email, name: u.name, role: u.role };
+      writeJSON(SESSION_KEY, session);
+      authM.close();
+      applySession(); render();
+      toast('Welcome, ' + u.name + '!');
+    });
+  });
+
+  /* ---------- Admin panel ---------- */
+  function drawAdmin() {
+    function c(s) { return items.filter(function (i) { return i.status === s; }).length; }
+    var cards = [['Total posts', items.length], ['Lost', c('Lost')], ['Found', c('Found')], ['Claimed', c('Claimed')], ['Accounts', users.length]];
+    $('#aCards').innerHTML = cards.map(function (x) { return '<div class="acard"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
+    $('#aRows').innerHTML = items.length ? items.map(function (i) {
+      return '<tr><td>' + esc(i.name) + '</td><td><span class="badge b-' + i.status + '">' + i.status + '</span></td>' +
+        '<td>' + esc(i.loc) + '</td><td>' + fmtDate(i.date) + '</td><td>' + esc(i.who) + '</td>' +
+        '<td class="acts">' +
+        (i.status !== 'Claimed' ? '<button class="btn line sm" type="button" data-a="claim" data-id="' + i.id + '">Claimed</button>' : '') +
+        '<button class="btn line sm" type="button" data-a="del" data-id="' + i.id + '">Delete</button></td></tr>';
+    }).join('') : '<tr><td colspan="6">No posts yet.</td></tr>';
+    $('#uRows').innerHTML = users.map(function (u) {
+      return '<tr><td>' + esc(u.name) + '</td><td>' + esc(u.email) + '</td><td>' + u.role + '</td><td class="acts">' +
+        (session && u.email === session.email ? '' : '<button class="btn line sm" type="button" data-a="rm" data-e="' + esc(u.email) + '">Remove</button>') +
+        '</td></tr>';
+    }).join('');
+  }
+  $('#adminPanel').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]');
+    if (!b || !admin.checked) return;
+    var a = b.dataset.a;
+    if (a === 'claim') {
+      var i = items.filter(function (x) { return x.id === b.dataset.id; })[0];
+      if (i) i.status = 'Claimed';
+    }
+    if (a === 'del') {
+      if (!confirm('Delete this post?')) return;
+      items = items.filter(function (x) { return x.id !== b.dataset.id; });
+    }
+    if (a === 'rm') {
+      if (!confirm('Remove this account?')) return;
+      users = users.filter(function (u) { return u.email !== b.dataset.e; });
+      writeJSON(USERS_KEY, users);
+    }
+    save(); render(); updateStats(true); drawAdmin();
+  });
+
+  /* ---------- Init ---------- */
+  applySession();
+  render();
+  updateStats(true);
+})();
+</script>
+</body>
+</html>
