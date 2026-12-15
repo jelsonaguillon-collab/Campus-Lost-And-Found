@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost And Found Inside The Campus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#browse">Skip to items</a>
+<header class="nav" id="nav">
+  <a class="brand" href="#top">Campus Lost &amp; Found</a>
+  <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  <nav id="menu" aria-label="Main">
+    <a href="#browse">Browse</a><a href="#report">Report</a><a href="#how">How it works</a><a href="#claim">Claim</a><a href="#faq">FAQ</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="shapes" aria-hidden="true">
+      <i class="tag t1">ID card</i><i class="tag t2">Keys</i><i class="tag t3">Umbrella</i><i class="tag t4">Phone</i><i class="tag t5">Notebook</i>
+    </div>
+    <div class="wrap">
+      <p class="uni">Lost and Found</p>
+      <h1 aria-label="Lost something on campus? Let's get it back to you."><span id="typed"></span><span class="caret" aria-hidden="true"></span></h1>
+      <p class="lead">One shared board for every college and office. Report what you lost or found, and we help the owner and the item meet.</p>
+      <div class="cta">
+        <a class="btn gold" href="#report" data-type="Lost">Report lost item</a>
+        <a class="btn ghost" href="#report" data-type="Found">Report found item</a>
+      </div>
+      <dl class="stats">
+        <div><dt>Items reported</dt><dd data-count="total">0</dd></div>
+        <div><dt>Returned to owners</dt><dd data-count="claimed">0</dd></div>
+        <div><dt>Still waiting</dt><dd data-count="open">0</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Search + gallery -->
+  <section id="browse" class="sec rv">
+    <div class="wrap">
+      <h2>Browse reported items</h2>
+      <form class="filters" id="filters" role="search" onsubmit="return false">
+        <label class="grow">Search<input type="search" id="q" placeholder="Black wallet, blue ID lace..."></label>
+        <label>Category<select id="fCat"><option value="">All</option></select></label>
+        <label>Status<select id="fStatus"><option value="">All</option><option>Lost</option><option>Found</option><option>Claimed</option></select></label>
+        <label>Location<select id="fLoc"><option value="">Anywhere</option></select></label>
+        <label>Since<input type="date" id="fDate"></label>
+      </form>
+      <p id="count" class="muted" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- Report form -->
+  <section id="report" class="sec alt rv">
+    <div class="wrap narrow">
+      <h2>Report an item</h2>
+      <form id="form" novalidate>
+        <fieldset class="seg"><legend>What happened?</legend>
+          <label><input type="radio" name="type" value="Lost" checked><span>I lost it</span></label>
+          <label><input type="radio" name="type" value="Found"><span>I found it</span></label>
+        </fieldset>
+        <div class="row">
+          <label>Item name<input name="name" required maxlength="60"><small class="err"></small></label>
+          <label>Category<select name="cat" id="catSel" required></select></label>
+        </div>
+        <label>Description<textarea name="desc" rows="3" required maxlength="300" placeholder="Color, brand, marks, what is inside"></textarea><small class="err"></small></label>
+        <div class="row">
+          <label>Where on campus<select name="loc" id="locSel" required></select></label>
+          <label>Date<input type="date" name="date" id="dateIn" required><small class="err"></small></label>
+        </div>
+        <label>Photo (optional)<input type="file" name="photo" id="photo" accept="image/*"></label>
+        <img id="preview" alt="Preview of uploaded photo" hidden>
+        <div class="row">
+          <label>Your name<input name="who" required><small class="err"></small></label>
+          <label>Email or phone<input name="contact" required placeholder="name@email.com or 09xx xxx xxxx"><small class="err"></small></label>
+        </div>
+        <button class="btn green" type="submit">Post report</button>
+        <p id="ok" class="ok" role="status" hidden>Report posted. It now appears in the list above.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="sec rv">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><b>Report</b><span>Post the item with a clear description and where it happened.</span></li>
+        <li><b>Match</b><span>Search the board. Lost and found posts are listed together.</span></li>
+        <li><b>Verify</b><span>Describe something only the owner would know.</span></li>
+        <li><b>Claim</b><span>Meet at the claim office and mark the item as claimed.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Claim info -->
+  <section id="claim" class="sec alt rv">
+    <div class="wrap narrow">
+      <h2>Claim and pickup</h2>
+      <ul class="info">
+        <li><b>Where</b> Security Office, Main Campus (edit to the real office)</li>
+        <li><b>Hours</b> Monday to Friday, 8:00 AM to 5:00 PM</li>
+        <li><b>Bring</b> A valid school ID or government ID, plus proof the item is yours.</li>
+        <li><b>Unclaimed items</b> Handed to the Student Affairs office after 30 days.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="sec rv">
+    <div class="wrap narrow">
+      <h2>Questions</h2>
+      <details><summary>Who can post here?</summary><p>Any CSU student, staff, or faculty member from any college or office.</p></details>
+      <details><summary>What if I found an ID or wallet?</summary><p>Post it as found and hand it to the Security Office so the owner can collect it safely.</p></details>
+      <details><summary>How do I know an item is mine?</summary><p>The finder or office will ask for details that are not in the photo, such as contents or marks.</p></details>
+      <details><summary>Can I remove my post?</summary><p>Open the item and choose "Mark as claimed". Admins can delete posts.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>Univesity Campus</b><br>Ampayon, Butuan City, Philippines<br>universitycampus.lostandfound@example.edu.ph</p>
+    <p><a href="#">Facebook</a> &nbsp; <a href="#">Email</a> &nbsp; <a href="#top">Back to top</a></p>
+    <label class="admin"><input type="checkbox" id="admin"> Admin mode</label>
+    <p class="muted">&copy;Campus University Lost and Found</p>
+  </div>
+</footer>
+
+<dialog id="modal" aria-labelledby="mTitle"><div id="mBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>
+
